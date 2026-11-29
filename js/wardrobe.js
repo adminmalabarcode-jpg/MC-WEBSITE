@@ -8,8 +8,16 @@
   /* ---------- state ---------- */
   var models = MC.MODELS.map(function (m) { return Object.assign({}, m, { outfit: Object.assign({}, m.start), original: m.image }); });
   var active = models[0];
-  var topCat = MC.product(active.outfit.top).cat, botCat = MC.product(active.outfit.bottom).cat;
-  var focus = active.outfit.top, size = 'L', compare = false;
+  var topCat, botCat, focus, size = 'L', compare = false;
+  function syncPanels(m) {
+    topCat = MC.product(m.outfit.top).cat;
+    botCat = m.outfit.dress ? MC.product(m.outfit.dress).cat : MC.product(m.outfit.bottom).cat;
+    focus = m.outfit.dress || m.outfit.top;
+  }
+  syncPanels(active);
+  function outfitName(m) {
+    return m.outfit.dress ? MC.product(m.outfit.dress).name : MC.product(m.outfit.top).name + ' and ' + MC.product(m.outfit.bottom).name;
+  }
   var jobs = {}; // model id -> token, to drop stale results
 
   /* ---------- placeholder mannequin (used until a real photo is added) ---------- */
@@ -19,15 +27,17 @@
   };
   function mannequin(m) {
     var t = MC.product(m.outfit.top), b = MC.product(m.outfit.bottom), f = m.id === 'female';
-    var bd = BOT[f ? 'female' : 'male'][b.cat === 'shorts' ? 'short' : 'long'];
+    var d = m.outfit.dress && MC.product(m.outfit.dress);
+    var bd = BOT[f ? 'female' : 'male'].long;
     var skin = f ? '#d6a37f' : '#b98460', neck = f ? '#c8946f' : '#a87553', hair = f ? '#241913' : '#1c1510';
-    return '<svg viewBox="0 0 160 440" role="img" aria-label="' + esc(m.label) + ' mannequin in ' + esc(t.name) + ' and ' + esc(b.name) + '">' +
+    return '<svg viewBox="0 0 160 440" role="img" aria-label="' + esc(m.label) + ' mannequin in ' + esc(outfitName(m)) + '">' +
       (f ? '<path d="M54 40 Q52 8 80 8 Q108 8 106 40 L112 118 Q96 108 98 62 Q80 44 62 62 Q64 108 48 118 Z" fill="' + hair + '"/>' : '') +
       '<rect x="' + (f ? 56 : 53) + '" y="200" width="20" height="205" rx="9" fill="' + skin + '"/><rect x="' + (f ? 84 : 86) + '" y="200" width="20" height="205" rx="9" fill="' + skin + '"/>' +
-      '<path d="' + bd + '" fill="' + b.color + '" style="transition:fill .5s"/>' +
+      (d ? '' : '<path d="' + bd + '" fill="' + b.color + '" style="transition:fill .5s"/>') +
       '<rect x="40" y="399" width="38" height="16" rx="8" fill="#f2ece4"/><rect x="82" y="399" width="38" height="16" rx="8" fill="#f2ece4"/>' +
       '<path d="M44 104 L32 214 M116 104 L128 214" stroke="' + skin + '" stroke-width="' + (f ? 13 : 15) + '" stroke-linecap="round"/>' +
-      '<path d="M50 88 Q80 100 110 88 L134 108 L128 190 L114 187 L112 128 L112 210 L48 210 L48 128 L46 187 L32 190 L26 108 Z" fill="' + t.color + '" style="transition:fill .5s"/>' +
+      (d ? '<path d="M54 86 Q80 98 106 86 L124 104 L118 146 L108 144 L108 196 L132 372 L28 372 L52 196 L52 144 L42 146 L36 104 Z" fill="' + d.color + '" stroke="rgba(0,0,0,.18)" stroke-width="1.5" style="transition:fill .5s"/>'
+         : '<path d="M50 88 Q80 100 110 88 L134 108 L128 190 L114 187 L112 128 L112 210 L48 210 L48 128 L46 187 L32 190 L26 108 Z" fill="' + t.color + '" style="transition:fill .5s"/>') +
       '<path d="M58 90 Q80 104 102 90" stroke="rgba(0,0,0,.25)" stroke-width="3" fill="none"/>' +
       '<rect x="72" y="62" width="16" height="30" rx="6" fill="' + neck + '"/><circle cx="80" cy="42" r="' + (f ? 22 : 24) + '" fill="' + skin + '"/>' +
       (f ? '<path d="M58 40 Q56 14 80 14 Q104 14 102 40 Q94 24 80 26 Q66 28 58 40Z" fill="' + hair + '"/>'
@@ -55,14 +65,14 @@
     var showOriginal = compare && m === active;
     var cached = MC.tryon.cached(m, m.outfit);
     var src = showOriginal ? m.image : (cached || m.shown || m.image);
-    m.el.innerHTML = '<img alt="' + esc(m.label + (showOriginal ? ' — original photo' : ' wearing ' + MC.product(m.outfit.top).name + ' and ' + MC.product(m.outfit.bottom).name)) + '" src="' + esc(src) + '">';
+    m.el.innerHTML = '<img alt="' + esc(m.label + (showOriginal ? ' — original photo' : ' wearing ' + outfitName(m))) + '" src="' + esc(src) + '">';
     if (!cached && !showOriginal) fit(m);
   }
 
   function fit(m) {
     var token = (jobs[m.id] || 0) + 1; jobs[m.id] = token;
     var overlay = document.createElement('div'); overlay.className = 'fitting';
-    overlay.innerHTML = '<span class="spinner"></span><span>Fitting ' + esc(MC.product(m.outfit.top).name) + '…</span>';
+    overlay.innerHTML = '<span class="spinner"></span><span>Fitting ' + esc(outfitName(m)) + '…</span>';
     m.el.appendChild(overlay);
     if (m === active) status('Dressing the ' + m.label.toLowerCase() + ' model. This takes about 20–40 seconds.');
     MC.tryon.dress(m, m.outfit, function (sec) {
@@ -83,15 +93,17 @@
 
   function setActive(m) {
     active = m; compare = false; $('toolCompare').setAttribute('aria-pressed', 'false');
-    topCat = MC.product(m.outfit.top).cat; botCat = MC.product(m.outfit.bottom).cat; focus = m.outfit.top;
+    syncPanels(m);
     render();
   }
 
   /* ---------- picking clothes ---------- */
   function wear(id) {
-    var p = MC.product(id), group = MC.cat(p.cat).group;
-    active.outfit[group] = id; focus = id;
-    if (group === 'top') topCat = p.cat; else botCat = p.cat;
+    var p = MC.product(id), c = MC.cat(p.cat);
+    if (c.slot === 'dress') active.outfit.dress = id;
+    else { active.outfit[c.slot] = id; active.outfit.dress = null; }
+    focus = id;
+    if (c.panel === 'left') topCat = p.cat; else botCat = p.cat;
     render(); paintModel(active);
   }
 
@@ -108,29 +120,29 @@
     document.querySelectorAll('.model').forEach(function (el, i) { el.setAttribute('aria-pressed', models[i] === active); });
 
     // categories
-    [['catsTop', 'top'], ['catsBottom', 'bottom']].forEach(function (pair) {
+    [['catsTop', 'left'], ['catsBottom', 'right']].forEach(function (pair) {
       var box = $(pair[0]); box.innerHTML = '';
-      MC.CATEGORIES.filter(function (c) { return c.group === pair[1]; }).forEach(function (c) {
-        var b = document.createElement('button'), on = (pair[1] === 'top' ? topCat : botCat) === c.id;
+      MC.CATEGORIES.filter(function (c) { return c.panel === pair[1]; }).forEach(function (c) {
+        var b = document.createElement('button'), on = (pair[1] === 'left' ? topCat : botCat) === c.id;
         b.setAttribute('aria-pressed', on);
         b.innerHTML = '<img src="' + esc(MC.inCat(c.id)[0].image) + '" alt="">' + esc(c.name);
-        b.onclick = function () { if (pair[1] === 'top') topCat = c.id; else botCat = c.id; render(); };
+        b.onclick = function () { if (pair[1] === 'left') topCat = c.id; else botCat = c.id; render(); };
         box.appendChild(b);
       });
     });
 
     // racks
-    rack('rackTop', 'topsTitle', 'topsAll', topCat, active.outfit.top);
-    rack('rackBottom', 'botTitle', 'botAll', botCat, active.outfit.bottom);
+    rack('rackTop', 'topsTitle', 'topsAll', topCat, active.outfit.dress ? null : active.outfit.top);
+    rack('rackBottom', 'botTitle', 'botAll', botCat, active.outfit.dress || active.outfit.bottom);
 
     // product bar
     var p = MC.product(focus), c = MC.cat(p.cat);
     $('pbImg').src = p.image; $('pbImg').alt = p.name;
-    $('pbCat').textContent = c.name; $('pbName').textContent = p.name; $('pbPrice').textContent = MC.money(p.price); $('pbDesc').textContent = c.desc;
+    $('pbCat').textContent = c.name; $('pbName').textContent = p.name; $('pbPrice').textContent = MC.money(p.price); $('pbDesc').textContent = p.desc || '';
     var sw = $('swatches'); sw.innerHTML = '';
     MC.inCat(p.cat).forEach(function (q) {
-      var b = document.createElement('button'); b.className = 'swatch'; b.setAttribute('aria-pressed', q.id === p.id); b.setAttribute('aria-label', q.name);
-      b.innerHTML = '<i style="background:' + q.color + '"></i>'; b.onclick = function () { wear(q.id); };
+      var b = document.createElement('button'); b.className = 'swatch'; b.setAttribute('aria-pressed', q.id === p.id); b.setAttribute('aria-label', q.name); b.title = q.name;
+      b.innerHTML = '<img src="' + esc(q.image) + '" alt="">'; b.onclick = function () { wear(q.id); };
       sw.appendChild(b);
     });
     var sz = $('sizes'); sz.innerHTML = '';
@@ -147,7 +159,7 @@
 
   function rack(boxId, titleId, linkId, catId, selected) {
     var c = MC.cat(catId), items = MC.inCat(catId), box = $(boxId);
-    $(titleId).innerHTML = esc(c.name) + '<small>(' + items.length + ' items)</small>';
+    $(titleId).innerHTML = esc(c.name) + '<small>(' + items.length + (items.length === 1 ? ' item' : ' items') + ')</small>';
     $(linkId).href = 'shop.html?cat=' + c.id;
     box.innerHTML = '';
     items.forEach(function (p) {
@@ -163,9 +175,9 @@
     function fill(id, list) {
       $(id).innerHTML = list.map(function (p, i) { return '<div class="hang" style="--i:' + i + '">' + HOOK + '<img src="' + esc(p.image) + '" alt=""></div>'; }).join('');
     }
-    var tops = MC.PRODUCTS.filter(function (p) { return MC.cat(p.cat).group === 'top'; });
-    fill('decoL', tops.filter(function (_, i) { return i % 3 === 0; }).slice(0, 6));
-    fill('decoR', tops.filter(function (_, i) { return i % 3 === 1; }).slice(0, 6));
+    var all = MC.PRODUCTS;
+    fill('decoL', all.filter(function (_, i) { return i % 2 === 0; }).slice(0, 6));
+    fill('decoR', all.filter(function (_, i) { return i % 2 === 1; }).slice(0, 6));
   }
 
   /* ---------- tools ---------- */
@@ -190,7 +202,7 @@
   $('toolZoom').onclick = function () {
     $('lbBody').innerHTML = models.map(function (m) {
       var inner = m.placeholder ? mannequin(m) : '<img alt="" src="' + esc(MC.tryon.cached(m, m.outfit) || m.shown || m.image) + '">';
-      return '<figure>' + inner + '<figcaption>' + esc(m.label) + ' · ' + esc(MC.product(m.outfit.top).name) + ' + ' + esc(MC.product(m.outfit.bottom).name) + '</figcaption></figure>';
+      return '<figure>' + inner + '<figcaption>' + esc(m.label) + ' · ' + esc(outfitName(m)) + '</figcaption></figure>';
     }).join('');
     $('lightbox').classList.add('open'); $('lightbox').setAttribute('aria-hidden', 'false'); $('lbClose').focus();
   };

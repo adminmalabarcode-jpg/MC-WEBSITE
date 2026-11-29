@@ -65,19 +65,19 @@
     list.innerHTML = ''; foot.innerHTML = '';
     if (tab === 'bag') {
       if (!bag.length) { list.innerHTML = '<p class="empty">Your bag is empty. Try something on in the Virtual Wardrobe.</p>'; return; }
-      var total = 0;
+      var total = 0, unpriced = false;
       bag.forEach(function (l, i) {
         var p = MC.product(l.id); if (!p) return;
-        total += p.price * l.qty;
+        var priced = typeof p.price === 'number'; if (priced) total += p.price * l.qty; else unpriced = true;
         var row = document.createElement('div'); row.className = 'line';
         row.innerHTML = '<img src="' + esc(p.image) + '" alt=""><div><b>' + esc(p.name) + '</b><small>' + esc(MC.cat(p.cat).name) + ' · Size ' + esc(l.size) + '</small>' +
-          '<div class="qty"><button aria-label="One fewer">−</button><span>' + l.qty + '</span><button aria-label="One more">+</button></div></div><b>' + MC.money(p.price * l.qty) + '</b>';
+          '<div class="qty"><button aria-label="One fewer">−</button><span>' + l.qty + '</span><button aria-label="One more">+</button></div></div><b>' + (priced ? MC.money(p.price * l.qty) : MC.money(null)) + '</b>';
         var b = row.querySelectorAll('button');
         b[0].onclick = function () { l.qty--; if (l.qty < 1) bag.splice(i, 1); changed(); };
         b[1].onclick = function () { l.qty++; changed(); };
         list.appendChild(row);
       });
-      foot.innerHTML = '<div class="total"><span>Total</span><span>' + MC.money(total) + '</span></div>';
+      foot.innerHTML = '<div class="total"><span>Total</span><span>' + MC.money(total) + '</span></div>' + (unpriced ? '<small style="color:var(--fg-2)">Some prices are not set yet.</small>' : '');
       var pay = document.createElement('button'); pay.className = 'btn btn-gold'; pay.style.cssText = 'width:100%;margin-top:12px';
       pay.textContent = 'Checkout'; pay.onclick = function () { MC.toast('Checkout is not connected yet'); };
       foot.appendChild(pay);

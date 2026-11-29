@@ -79,7 +79,7 @@ img { max-width: 100%; display: block; }
 .tabs button[aria-selected="true"] { background: rgba(255, 240, 225, .12); color: var(--fg); }
 .drawer-list { flex: 1; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
 .line { display: grid; grid-template-columns: 56px 1fr auto; gap: 12px; align-items: center; padding: 10px; border-radius: 16px; border: 1px solid var(--edge); }
-.line img { width: 56px; height: 62px; object-fit: contain; border-radius: 10px; background: #f4f1ec; }
+.line img { width: 56px; height: 62px; object-fit: cover; border-radius: 10px; background: #f4f1ec; }
 .line small { color: var(--fg-2); display: block; }
 .qty { display: flex; align-items: center; gap: 8px; margin-top: 6px; }
 .qty button { width: 32px; height: 32px; border-radius: 8px; background: rgba(255, 240, 225, .1); font-weight: 700; }
@@ -102,7 +102,7 @@ img { max-width: 100%; display: block; }
   box-shadow: 0 0 34px var(--glow-soft), inset 0 0 40px rgba(243, 190, 120, .16); background: linear-gradient(#3d2f24, #221a14);
   display: grid; place-items: center; padding: 40px; }
 .hero-arch .mini-rack { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; width: 100%; }
-.hero-arch img { border-radius: 14px; background: #f4f1ec; aspect-ratio: 8 / 9; object-fit: contain; }
+.hero-arch img { border-radius: 14px; background: #f4f1ec; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 30%; }
 .steps { max-width: 1240px; margin: 0 auto 80px; padding: 0 clamp(16px, 3vw, 40px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr)); gap: 18px; }
 .steps .glass { padding: 24px; }
 .steps h3 { font-family: var(--serif); font-size: 26px; margin: 10px 0 8px; font-weight: 600; }
@@ -114,7 +114,7 @@ img { max-width: 100%; display: block; }
 .filters { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 24px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(220px, 100%), 1fr)); gap: 18px; }
 .card { padding: 12px; display: flex; flex-direction: column; gap: 10px; }
-.card img { border-radius: 14px; background: #f4f1ec; aspect-ratio: 8 / 9; object-fit: contain; width: 100%; }
+.card img { border-radius: 14px; background: #f4f1ec; aspect-ratio: 4 / 5; object-fit: cover; object-position: center 30%; width: 100%; }
 .card-row { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
 .card-row b { font-size: 15px; }
 .card-actions { display: flex; gap: 8px; }

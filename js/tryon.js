@@ -1,4 +1,4 @@
-/* Try-on client: dresses a real model photo in a top and a bottom using the server's /api/tryon.
+/* Try-on client: dresses a real model photo in a top and a bottom (or a dress) using the server's /api/tryon.
    Bottoms go on first, then the top over them, so tops sit naturally over trousers.
    Results are cached per browser session so going back to a look is instant. */
 (function () {
@@ -33,8 +33,10 @@
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ modelImage: modelImage, garmentImage: garmentImage, category: category })
     }).then(function (r) {
-      if (r.status === 404 || r.status === 405 || r.status === 503) {
-        return r.json().catch(function () { return {}; }).then(function (d) {
+      var isJson = (r.headers.get('content-type') || '').indexOf('application/json') > -1;
+      if (!isJson || [404, 405, 501, 503].indexOf(r.status) > -1) {
+        // No try-on server here (plain static hosting, or FASHN_API_KEY not set).
+        return (isJson ? r.json() : Promise.resolve({})).catch(function () { return {}; }).then(function (d) {
           state.available = false;
           state.reason = d.error || 'The try-on server is not running here.';
           var e = new Error(state.reason); e.offline = true; throw e;
@@ -58,14 +60,26 @@
     });
   }
 
-  /* model: {id, image}, outfit: {top, bottom} product ids. Returns the final image URL. */
+  function lookKey(outfit) { return outfit.dress ? outfit.dress : outfit.top + '|' + outfit.bottom; }
+  function cacheKey(model, outfit) { return model.id + '|' + (model.imageKey || '') + '|' + lookKey(outfit); }
+  function cachedLook(model, outfit) {
+    if (!model.imageKey && MC.LOOKS[model.id + '|' + lookKey(outfit)]) return MC.LOOKS[model.id + '|' + lookKey(outfit)];
+    return cache[cacheKey(model, outfit)];
+  }
+
+  /* model: {id, image}, outfit: {top, bottom, dress} product ids. A dress replaces top + bottom.
+     Returns the final image URL. */
   function dress(model, outfit, onTick) {
-    var key = model.id + '|' + (model.imageKey || '') + '|' + outfit.top + '|' + outfit.bottom;
-    var look = MC.LOOKS[model.id + '|' + outfit.top + '|' + outfit.bottom];
-    if (look && !model.imageKey) return Promise.resolve(look);
-    if (cache[key]) return Promise.resolve(cache[key]);
+    var key = cacheKey(model, outfit), hit = cachedLook(model, outfit);
+    if (hit) return Promise.resolve(hit);
     if (state.available === false) return Promise.reject(Object.assign(new Error(state.reason), { offline: true }));
 
+    if (outfit.dress) {
+      var d = MC.product(outfit.dress);
+      return Promise.all([toJpeg(model.image), toJpeg(d.image)])
+        .then(function (imgs) { return run(imgs[0], imgs[1], MC.cat(d.cat).tryon, onTick); })
+        .then(function (url) { remember(key, url); return url; });
+    }
     var bottom = MC.product(outfit.bottom), top = MC.product(outfit.top);
     var midKey = model.id + '|' + (model.imageKey || '') + '|-|' + outfit.bottom;
     var step1 = cache[midKey] ? Promise.resolve(cache[midKey]) :
@@ -77,7 +91,5 @@
       .then(function (url) { remember(key, url); return url; });
   }
 
-  MC.tryon = { dress: dress, toJpeg: toJpeg, state: state, cached: function (model, outfit) {
-    return MC.LOOKS[model.id + '|' + outfit.top + '|' + outfit.bottom] && !model.imageKey ? MC.LOOKS[model.id + '|' + outfit.top + '|' + outfit.bottom]
-      : cache[model.id + '|' + (model.imageKey || '') + '|' + outfit.top + '|' + outfit.bottom]; } };
+  MC.tryon = { dress: dress, toJpeg: toJpeg, state: state, cached: cachedLook };
 })();

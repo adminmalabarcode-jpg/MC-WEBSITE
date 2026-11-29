@@ -14,20 +14,20 @@ Plain HTML, CSS and JavaScript, with no build step. The only server code is `api
 ## How the try-on works
 
 1. Pick the male or female model, or tap **Use my photo** to upload a full-length photo.
-2. Pick a top and a bottom from the racks.
+2. Pick a top and a bottom from the racks, or a dress.
 3. The browser sends the model photo and the garment photos to `/api/tryon`.
-4. `/api/tryon` calls the [FASHN](https://fashn.ai) try-on model (`tryon-v1.6`). It puts the bottom on first, then the top.
+4. `/api/tryon` calls the [FASHN](https://fashn.ai) try-on model (`tryon-v1.6`). It puts the bottom on first, then the top. A dress takes one call.
 5. The finished picture replaces the model in the arch. Each look is cached for the browser session, so going back to it is instant.
 
-Until real model photos are added, the site shows a drawn mannequin in the chosen colours, so the page still works.
+The male model uses a real photo (`assets/models/male.jpg`). There is no female photo yet, so a drawn mannequin in the chosen colours stands in for her.
 
 ## Set up
 
 ### 1. Add your photos
 
-- **Models:** put full-length, front-facing photos at `assets/models/male.jpg` and `assets/models/female.jpg`. See `assets/models/README.md` for photo tips. Then in `js/catalog.js`, change each model's `image` to the new file and set `placeholder: false`.
-- **Products:** replace the placeholder SVGs in `assets/products/` with real product photos (flat lay or on a hanger, plain background, JPG or PNG). Then update `image` for each product in `js/catalog.js`.
-- **Products and prices:** edit `MC.PRODUCTS` in `js/catalog.js`.
+- **Female model:** add a full-length, front-facing photo at `assets/models/female.jpg`, then set `placeholder: false` for her in `js/catalog.js`. See `assets/models/README.md` for photo tips.
+- **Products:** photos live in `assets/products/<product id>.jpg`. Names, descriptions and categories are in `MC.PRODUCTS` in `js/catalog.js`.
+- **Prices:** every product has `price: null`, which shows as "Price TBA". Set each one to a number in rupees.
 - **Optional, pre-made looks:** if you shoot a model wearing a real outfit, add it to `MC.LOOKS` in `js/catalog.js`. That look then shows instantly without calling the AI.
 
 ### 2. Deploy on Vercel (free tier is fine)
@@ -47,12 +47,6 @@ vercel dev            # serves the site and /api/tryon at http://localhost:3000
 ```
 
 Put `FASHN_API_KEY=...` in a `.env` file to use try-on locally. `.env` is already in `.gitignore`, so it won't be committed. You can also open the HTML files without a server: everything works except the AI try-on.
-
-### Regenerate placeholder product images
-
-```bash
-node scripts/make-placeholders.mjs
-```
 
 ## Not built yet
 
