@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop · Malabar Code</title>
+<meta name="description" content="Shop Malabar Code T-shirts, shirts, hoodies, jackets, pants and shorts.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;700&display=swap">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="index.html">MALABAR<br>CODE</a>
+  <nav class="site-nav" aria-label="Main">
+    <a href="index.html">Home</a>
+    <a href="wardrobe.html">Virtual Wardrobe</a>
+    <a href="shop.html" aria-current="page">Shop</a>
+    <a href="shop.html#collections">Collections</a>
+    <a href="about.html">About</a>
+  </nav>
+  <div class="icon-row">
+    <button class="icon-btn" data-open="search" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
+    <button class="icon-btn" data-open="saved" aria-label="Saved pieces"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5S3.5 15 3.5 9A4.5 4.5 0 0112 7a4.5 4.5 0 018.5 2c0 6-8.5 11.5-8.5 11.5z"/></svg><span class="count" data-count="saved" hidden>0</span></button>
+    <button class="icon-btn" data-open="bag" aria-label="Bag"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span class="count" data-count="bag" hidden>0</span></button>
+    <button class="icon-btn ring" data-open="account" aria-label="Account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5"/></svg></button>
+  </div>
+</header>
+<main class="page">
+  <span class="eyebrow" id="collections">Collections</span>
+  <h1>Shop</h1>
+  <div class="filters" id="filters" role="group" aria-label="Filter by category"></div>
+  <div class="grid" id="grid"></div>
+</main>
+<footer class="site-footer"><span>© <span id="year">2026</span> Malabar Code</span><span>Made in Kerala</span></footer>
+<script src="js/catalog.js"></script>
+<script src="js/common.js"></script>
+<script src="js/shop.js"></script>
+</body>
+</html>

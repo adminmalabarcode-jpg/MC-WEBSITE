@@ -1,0 +1,10 @@
+{
+  "name": "malabar-code-website",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vercel dev",
+    "placeholders": "node scripts/make-placeholders.mjs"
+  },
+  "engines": { "node": ">=18" }
+}
