@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Checkout · Malabar Code</title>
+<meta name="theme-color" content="#F6F6F4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/mc.css">
+</head>
+<body>
+<header data-mc-header></header>
+<main class="wrap">
+  <div class="page-head">
+    <a class="back" href="bag.html" aria-label="Back to bag" data-back></a>
+    <h1 style="flex:1">Checkout</h1>
+    <span data-secure style="display:flex;align-items:center;gap:4px;font-size:12px;color:var(--ok);font-weight:600"></span>
+  </div>
+
+  <form class="checkout-layout" data-form novalidate>
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <section class="panel glass">
+        <h2><em>1 ·</em> Your mobile</h2>
+        <div class="form-field">
+          <label for="phone">Mobile number</label>
+          <div style="display:flex;gap:8px">
+            <span style="height:48px;padding:0 12px;border-radius:12px;background:var(--chip);display:flex;align-items:center;font-size:14px;font-weight:500">+91</span>
+            <input id="phone" name="phone" inputmode="numeric" autocomplete="tel-national" maxlength="10" placeholder="10-digit mobile" style="flex:1;min-width:0">
+          </div>
+          <span class="err" data-err="phone"></span>
+        </div>
+        <p class="msg" style="margin:0">Order updates come on WhatsApp.</p>
+      </section>
+
+      <section class="panel glass">
+        <h2><em>2 ·</em> Delivery address</h2>
+        <div class="form-field"><label for="name">Full name</label><input id="name" name="name" autocomplete="name"><span class="err" data-err="name"></span></div>
+        <div class="two">
+          <div class="form-field"><label for="pincode">Pincode</label><input id="pincode" name="pincode" inputmode="numeric" autocomplete="postal-code" maxlength="6"><span class="err" data-err="pincode"></span></div>
+          <div class="form-field"><label for="city">City, State</label><input id="city" name="city" autocomplete="address-level2"><span class="err" data-err="city"></span></div>
+        </div>
+        <div class="form-field"><label for="address">House, street, landmark</label><input id="address" name="address" autocomplete="street-address"><span class="err" data-err="address"></span></div>
+        <div class="seg" role="radiogroup" aria-label="Address type" style="align-self:flex-start" data-types>
+          <button type="button" role="radio" data-type="Home">Home</button>
+          <button type="button" role="radio" data-type="Work">Work</button>
+        </div>
+      </section>
+
+      <section class="panel glass">
+        <h2><em>3 ·</em> Pay with</h2>
+        <div role="radiogroup" aria-label="Payment method" style="display:flex;flex-direction:column;gap:8px" data-pays></div>
+      </section>
+    </div>
+
+    <aside style="display:flex;flex-direction:column;gap:12px">
+      <section class="panel glass" data-summary></section>
+      <p class="msg" data-exchange style="text-align:center;margin:0"></p>
+      <div class="paybar" style="padding:10px"><button class="btn block" type="submit" data-submit>Place order</button></div>
+    </aside>
+  </form>
+  <div data-empty hidden class="empty"><h2>Nothing to check out</h2><p>Your bag is empty.</p><a class="btn" href="rack.html">Browse tees</a></div>
+</main>
+<footer data-mc-footer></footer>
+
+<script src="data/catalog.js"></script>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script>
+(function () {
+  var MC = window.MC, esc = MC.esc, s = MC.settings;
+  MC.renderChrome();
+  document.querySelector('[data-back]').innerHTML = MC.icons.back;
+  document.querySelector('[data-secure]').innerHTML = MC.icons.lock + 'Secure';
+  if (!MC.totals().lines.length) { document.querySelector('[data-form]').hidden = true; document.querySelector('[data-empty]').hidden = false; return; }
+
+  var form = document.querySelector('[data-form]');
+  var saved = MC.read('mc.customer', {});
+  ['phone', 'name', 'pincode', 'city', 'address'].forEach(function (k) { if (saved[k]) form[k].value = saved[k]; });
+  if (!form.pincode.value) form.pincode.value = MC.read('mc.pin', '');
+  var addrType = saved.type || 'Home';
+  var pay = 'upi';
+
+  function drawTypes() {
+    document.querySelectorAll('[data-type]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.type === addrType)); b.setAttribute('aria-selected', String(b.dataset.type === addrType)); });
+  }
+  document.querySelectorAll('[data-type]').forEach(function (b) { b.addEventListener('click', function () { addrType = b.dataset.type; drawTypes(); }); });
+
+  var options = [
+    { id: 'upi', label: 'UPI', hint: s.upiId ? 'Pay with any UPI app after placing the order' : 'We send a UPI payment request on WhatsApp', tag: 'Fastest' },
+    { id: 'cod', label: 'Cash on delivery', hint: MC.isNum(s.codFee) && s.codFee ? '+' + MC.money(s.codFee) + ' · pay when it arrives' : 'Pay when it arrives', off: s.codEnabled === false },
+    { id: 'card', label: 'Debit / credit card, net banking', hint: 'Coming soon', off: true }
+  ];
+  function drawPays() {
+    document.querySelector('[data-pays]').innerHTML = options.filter(function (o) { return !(o.id === 'cod' && o.off); }).map(function (o) {
+      return '<button type="button" class="pay-opt" role="radio" aria-checked="' + (o.id === pay) + '" data-pay="' + o.id + '"' + (o.off ? ' disabled' : '') + '>' +
+        '<span class="dot" aria-hidden="true"></span><span style="flex:1"><b>' + esc(o.label) + '</b><small>' + esc(o.hint) + '</small></span>' +
+        (o.tag ? '<span class="pill ink" style="font-size:10px">' + o.tag + '</span>' : '') + '</button>';
+    }).join('');
+    document.querySelectorAll('[data-pay]').forEach(function (b) { b.addEventListener('click', function () { pay = b.dataset.pay; drawPays(); drawSummary(); }); });
+  }
+
+  function drawSummary() {
+    var t = MC.totals(pay);
+    document.querySelector('[data-summary]').innerHTML =
+      '<div style="display:flex;justify-content:space-between;align-items:center"><h2>Order summary</h2><a href="bag.html" style="font-size:12px;font-weight:600;text-decoration:underline">Edit bag</a></div>' +
+      '<div style="display:flex;gap:8px;flex-wrap:wrap">' + t.lines.map(function (l) {
+        return '<span title="' + esc(l.p.name + ', ' + l.colour.name + ', ' + l.size + ' × ' + l.qty) + '" style="position:relative;width:48px;height:58px;border-radius:10px;background:var(--card);display:flex;align-items:center;justify-content:center;overflow:hidden">' +
+          '<span style="width:34px;display:block">' + MC.visual(l.colour, '') + '</span>' + (l.qty > 1 ? '<span class="badge" style="top:2px;right:2px">' + l.qty + '</span>' : '') + '</span>';
+      }).join('') + '</div>' +
+      '<div class="summary">' +
+      '<div><span>Items (' + t.count + ')</span><span>' + (t.priced ? MC.money(t.items) : 'Price TBA') + '</span></div>' +
+      (t.couponCut ? '<div><span>Coupon ' + esc(t.coupon) + '</span><span class="good">− ' + MC.money(t.couponCut) + '</span></div>' : '') +
+      '<div><span>Delivery</span><span>' + (t.deliveryKnown ? (t.delivery ? MC.money(t.delivery) : 'Free') : 'Confirmed on WhatsApp') + '</span></div>' +
+      (t.codFee ? '<div><span>COD fee</span><span>' + MC.money(t.codFee) + '</span></div>' : '') +
+      '<div class="total"><span>To pay</span><span>' + (t.priced ? MC.money(t.total) : 'To be confirmed') + '</span></div></div>';
+    document.querySelector('[data-submit]').textContent = pay === 'cod' ? 'Place order · pay on delivery' : 'Place order' + (t.priced ? ' · ' + MC.money(t.total) : '');
+  }
+  document.querySelector('[data-exchange]').textContent = MC.isNum(s.exchangeDays) ? 'Wrong size? Exchange free within ' + s.exchangeDays + ' days.' : '';
+
+  var rules = {
+    phone: [/^[6-9]\d{9}$/, 'Enter your 10-digit mobile number.'],
+    name: [/\S{2,}/, 'Enter your name.'],
+    pincode: [/^[1-9]\d{5}$/, 'Enter a 6-digit pincode.'],
+    city: [/\S{2,}/, 'Enter your city and state.'],
+    address: [/\S.{4,}/, 'Enter your house and street.']
+  };
+  function check(k) {
+    var ok = rules[k][0].test(form[k].value.trim());
+    form[k].setAttribute('aria-invalid', String(!ok));
+    form[k].setAttribute('aria-describedby', 'err-' + k);
+    var e = document.querySelector('[data-err="' + k + '"]');
+    e.id = 'err-' + k;
+    e.textContent = ok ? '' : rules[k][1];
+    return ok;
+  }
+  Object.keys(rules).forEach(function (k) { form[k].addEventListener('blur', function () { if (form[k].value) check(k); }); });
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var bad = Object.keys(rules).filter(function (k) { return !check(k); });
+    if (bad.length) { form[bad[0]].focus(); return; }
+    var customer = { phone: form.phone.value.trim(), name: form.name.value.trim(), pincode: form.pincode.value.trim(), city: form.city.value.trim(), address: form.address.value.trim(), type: addrType };
+    MC.write('mc.customer', customer);
+    var order = MC.placeOrder({ pay: pay, customer: customer });
+    location.href = 'orders.html?id=' + encodeURIComponent(order.id) + '&new=1';
+  });
+
+  drawTypes(); drawPays(); drawSummary();
+})();
+</script>
+</body>
+</html>

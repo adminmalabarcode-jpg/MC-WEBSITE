@@ -3,55 +3,107 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Malabar Code · Try it on before you buy</title>
-<meta name="description" content="Malabar Code clothing from Kerala, with a virtual fitting room that shows each piece on a real model.">
+<title>Malabar Code · T-shirts</title>
+<meta name="description" content="Malabar Code t-shirts: oversized, graphic and everyday tees. COD and UPI.">
+<meta name="theme-color" content="#F6F6F4">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600&family=Manrope:wght@400;500;700&display=swap">
-<link rel="stylesheet" href="css/style.css">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/mc.css">
 </head>
 <body>
-<header class="site-header">
-  <a class="logo" href="index.html" aria-current="page">MALABAR<br>CODE</a>
-  <nav class="site-nav" aria-label="Main">
-    <a href="index.html">Home</a>
-    <a href="wardrobe.html">Virtual Wardrobe</a>
-    <a href="shop.html">Shop</a>
-    <a href="shop.html#collections">Collections</a>
-    <a href="about.html">About</a>
-  </nav>
-  <div class="icon-row">
-    <button class="icon-btn" data-open="search" aria-label="Search"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M20 20l-4-4"/></svg></button>
-    <button class="icon-btn" data-open="saved" aria-label="Saved pieces"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M12 20.5S3.5 15 3.5 9A4.5 4.5 0 0112 7a4.5 4.5 0 018.5 2c0 6-8.5 11.5-8.5 11.5z"/></svg><span class="count" data-count="saved" hidden>0</span></button>
-    <button class="icon-btn" data-open="bag" aria-label="Bag"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" stroke-linecap="round"><path d="M5 8h14l-1 12H6z"/><path d="M9 8V6a3 3 0 016 0v2"/></svg><span class="count" data-count="bag" hidden>0</span></button>
-    <button class="icon-btn ring" data-open="account" aria-label="Account"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4.5 20.5c1-4 4-5.5 7.5-5.5s6.5 1.5 7.5 5.5"/></svg></button>
-  </div>
-</header>
-<main>
-<section class="hero">
-  <div>
-    <span class="eyebrow">Malabar Code · Kerala</span>
-    <h1>See it on, before it ships.</h1>
-    <p>Pick a shirt and trousers, or a dress, and watch them come together on a real model in our Virtual Wardrobe. Or use your own photo to see how the outfit sits on you.</p>
-    <div class="hero-actions">
-      <a class="btn btn-gold" href="wardrobe.html">Open the Virtual Wardrobe</a>
-      <a class="btn btn-line" href="shop.html">Shop the collection</a>
+<header data-mc-header></header>
+<main class="wrap">
+  <section class="hero" aria-labelledby="hero-title">
+    <div class="art" data-hero-art></div>
+    <div class="panel glass">
+      <div class="eyebrow">New drop</div>
+      <h1 id="hero-title">Malabar soul, oversized fit.</h1>
+      <a class="btn" href="rack.html?tag=new">Open the wardrobe <span aria-hidden="true">→</span></a>
     </div>
-  </div>
-  <div class="hero-arch"><div class="mini-rack" id="heroRack"></div></div>
-</section>
-<section class="steps" aria-label="How the fitting room works">
-  <div class="glass"><span class="eyebrow">Step 1</span><h3>Choose a model</h3><p>Style the male or female model, or upload a full-length photo of yourself.</p></div>
-  <div class="glass"><span class="eyebrow">Step 2</span><h3>Pick from the racks</h3><p>Tops on the left, bottoms on the right. Every colour and size is one tap away.</p></div>
-  <div class="glass"><span class="eyebrow">Step 3</span><h3>See the fit</h3><p>Our AI dresses the model in your picks, so you see the real look before adding it to your bag.</p></div>
-</section>
+  </section>
+
+  <section class="sec" aria-labelledby="cat-title">
+    <div class="sec-head">
+      <h2 id="cat-title">Shop by category</h2>
+      <div class="seg" role="tablist" aria-label="Shopping for">
+        <button type="button" role="tab" data-g="men">Men</button>
+        <button type="button" role="tab" data-g="women">Women</button>
+      </div>
+    </div>
+    <div class="cat-grid" data-cats></div>
+  </section>
+
+  <section class="sec" aria-labelledby="mood-title">
+    <div class="sec-head"><h2 id="mood-title">Shop by mood</h2></div>
+    <div class="rail" data-moods style="margin:0 -16px"></div>
+  </section>
+
+  <section class="sec" aria-labelledby="pick-title">
+    <div class="sec-head"><h2 id="pick-title">Most picked</h2><a href="rack.html">See all</a></div>
+    <div class="rail" data-picks style="margin:0 -16px"></div>
+  </section>
+
+  <section class="sec" aria-label="Why shop here">
+    <div class="trust" data-trust></div>
+  </section>
+
+  <section class="sec" data-join-wrap>
+    <div class="join">
+      <h2>Get first dibs on drops</h2>
+      <p>Message us on WhatsApp and we’ll tell you when new tees land.</p>
+      <a class="btn" data-join style="background:#fff;color:#111;border-color:#fff">Message on WhatsApp</a>
+    </div>
+  </section>
 </main>
-<footer class="site-footer"><span>© <span id="year">2026</span> Malabar Code</span><span>Made in Kerala</span></footer>
-<script src="js/catalog.js"></script>
-<script src="js/common.js"></script>
+<footer data-mc-footer></footer>
+
+<script src="data/catalog.js"></script>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
 <script>
-document.getElementById('heroRack').innerHTML = ['shirt-sand-band-collar','dress-floral-midi','jacket-mocha-overshirt','pants-tweed-pleated','dress-black-bolero','jacket-stone-zip','pants-navy-pinstripe','dress-linen-wrap','pants-cocoa-wide']
-  .map(function (id) { var p = MC.product(id); return '<a href="wardrobe.html?try=' + id + '" aria-label="Try ' + p.name + ' on"><img src="' + p.image + '" alt=""></a>'; }).join('');
+(function () {
+  var MC = window.MC, esc = MC.esc;
+  MC.renderChrome({ strip: true });
+
+  var hero = MC.products({ tag: 'new' })[0] || MC.products()[0];
+  if (hero) document.querySelector('[data-hero-art]').innerHTML = MC.visual(hero.colours[0], hero.name);
+
+  var gender = MC.read(MC.KEYS.gender, 'men');
+  var tabs = document.querySelectorAll('[data-g]');
+  function drawCats() {
+    tabs.forEach(function (t) { t.setAttribute('aria-selected', t.dataset.g === gender ? 'true' : 'false'); });
+    document.querySelector('[data-cats]').innerHTML = MC.categories(gender).map(function (c) {
+      var first = MC.products({ cat: c.id, gender: gender })[0];
+      return '<a class="cat-tile" href="rack.html?cat=' + encodeURIComponent(c.id) + '&g=' + gender + '" style="background:' + MC.safeHex(c.tint) + '">' +
+        '<span class="art">' + (first ? MC.visual(first.colours[0], '') : '') + '</span>' +
+        '<span class="label">' + esc(c.name) + MC.icons.chevron + '</span></a>';
+    }).join('');
+  }
+  tabs.forEach(function (t) {
+    t.addEventListener('click', function () { gender = t.dataset.g; MC.write(MC.KEYS.gender, gender); drawCats(); });
+  });
+  drawCats();
+
+  document.querySelector('[data-moods]').innerHTML = (MC.catalog.moods || []).map(function (m) {
+    return '<a class="chip" href="rack.html?mood=' + encodeURIComponent(m) + '">' + esc(m) + '</a>';
+  }).join('');
+
+  var picks = MC.products({ tag: 'bestseller' });
+  if (picks.length < 4) picks = picks.concat(MC.products().filter(function (p) { return picks.indexOf(p) < 0; })).slice(0, 8);
+  document.querySelector('[data-picks]').innerHTML = picks.map(MC.cardHTML).join('');
+
+  var s = MC.settings, trust = [];
+  trust.push(['Pay your way', s.codEnabled !== false ? 'UPI or cash on delivery' : 'Pay with any UPI app']);
+  if (MC.isNum(s.exchangeDays)) trust.push(['Wrong size?', 'Free exchange within ' + s.exchangeDays + ' days']);
+  trust.push(['Size finder', 'Height + weight → your size']);
+  if (MC.isNum(s.freeDeliveryAbove)) trust.push(['Free delivery', 'On orders over ' + MC.money(s.freeDeliveryAbove)]);
+  document.querySelector('[data-trust]').innerHTML = trust.map(function (t) { return '<div><b>' + esc(t[0]) + '</b><span>' + esc(t[1]) + '</span></div>'; }).join('');
+
+  var wa = MC.waLink('Hi! Please tell me when new ' + (s.storeName || 'Malabar Code') + ' tees drop.');
+  if (wa) { var j = document.querySelector('[data-join]'); j.href = wa; j.target = '_blank'; j.rel = 'noopener'; }
+  else document.querySelector('[data-join-wrap]').hidden = true;
+})();
 </script>
 </body>
 </html>

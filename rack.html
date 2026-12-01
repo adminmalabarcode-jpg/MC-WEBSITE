@@ -1,0 +1,195 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wardrobe · Malabar Code</title>
+<meta name="theme-color" content="#F6F6F4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/mc.css">
+</head>
+<body>
+<header data-mc-header></header>
+<main class="wrap">
+  <div class="page-head">
+    <a class="back" href="index.html" aria-label="Back to home" data-back></a>
+    <div><small data-kicker>Wardrobe</small><h1 data-title>All tees</h1></div>
+  </div>
+
+  <div class="rail" role="group" aria-label="Filters" data-filters style="margin:0 -16px 10px"></div>
+
+  <div class="rack-layout">
+    <section class="rack" aria-label="Wardrobe rack">
+      <span class="pole" aria-hidden="true"></span>
+      <div class="hangers" data-hangers></div>
+      <div class="rack-empty" data-empty hidden></div>
+      <div class="hint" data-hint></div>
+    </section>
+
+    <section class="pick-card glass" aria-live="polite" data-card hidden>
+      <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+        <div><h2 data-name></h2><div class="price" data-price style="font-size:14px;margin-top:4px"></div></div>
+        <button class="icon-btn heart" type="button" data-heart style="border:1px solid var(--line);background:#fff;flex-shrink:0"></button>
+      </div>
+      <div class="size-row" data-sizes></div>
+      <a class="btn block" data-go>Pick size &amp; colour</a>
+    </section>
+  </div>
+  <p class="msg" data-count style="text-align:center;margin-top:14px"></p>
+</main>
+<footer data-mc-footer></footer>
+
+<script src="data/catalog.js"></script>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script>
+(function () {
+  var MC = window.MC, esc = MC.esc;
+  MC.renderChrome();
+  document.querySelector('[data-back]').innerHTML = MC.icons.back;
+
+  var q = { cat: MC.param('cat'), gender: MC.param('g'), mood: MC.param('mood'), tag: MC.param('tag'), saved: MC.param('saved') };
+  var cat = q.cat && MC.category(q.cat);
+  var title = q.saved ? 'Wishlist' : cat ? cat.name : q.mood ? q.mood : q.tag === 'new' ? 'New in' : 'All tees';
+  document.querySelector('[data-title]').textContent = title;
+  document.querySelector('[data-kicker]').textContent = (q.gender ? (q.gender === 'women' ? 'Women' : 'Men') + ' · ' : '') + 'Wardrobe';
+  document.title = title + ' · Malabar Code';
+
+  var mySize = MC.read(MC.KEYS.mySize, '');
+  var on = { mysize: false, offer: false, fresh: false }, sort = 'featured', selected = 0, list = [];
+
+  function base() {
+    var ps = MC.products({ cat: q.cat, gender: q.gender, mood: q.mood, tag: q.tag });
+    if (q.saved) { var s = MC.saved(); ps = ps.filter(function (p) { return s.indexOf(p.id) > -1; }); }
+    return ps;
+  }
+  function filtered() {
+    var ps = base().filter(function (p) {
+      if (on.mysize && mySize && MC.sizesInStock(p).indexOf(mySize) < 0) return false;
+      if (on.offer && !MC.pctOff(p)) return false;
+      if (on.fresh && (p.tags || []).indexOf('new') < 0) return false;
+      return true;
+    });
+    var price = function (p) { var u = MC.unitPrice(p); return MC.isNum(u) ? u : Infinity; };
+    if (sort === 'low') ps.sort(function (a, b) { return price(a) - price(b); });
+    if (sort === 'high') ps.sort(function (a, b) { return (price(b) === Infinity ? -1 : price(b)) - (price(a) === Infinity ? -1 : price(a)); });
+    if (sort === 'newest') ps.sort(function (a, b) { return String(b.added || '').localeCompare(String(a.added || '')); });
+    return ps;
+  }
+
+  function drawFilters() {
+    var f = document.querySelector('[data-filters]');
+    f.innerHTML =
+      '<button class="chip" type="button" data-f="mysize" aria-pressed="' + on.mysize + '">' + (mySize ? 'In my size (' + esc(mySize) + ')' : 'In my size') + '</button>' +
+      '<button class="chip" type="button" data-f="offer" aria-pressed="' + on.offer + '">On offer</button>' +
+      (q.tag === 'new' ? '' : '<button class="chip" type="button" data-f="fresh" aria-pressed="' + on.fresh + '">New</button>') +
+      '<label class="chip"><span class="sr-only">Sort</span><select data-sort style="border:0;background:transparent;font-size:13px;font-weight:500;min-height:38px">' +
+      [['featured', 'Featured'], ['newest', 'Newest'], ['low', 'Price: low to high'], ['high', 'Price: high to low']].map(function (o) {
+        return '<option value="' + o[0] + '"' + (sort === o[0] ? ' selected' : '') + '>' + o[1] + '</option>';
+      }).join('') + '</select></label>';
+    f.querySelectorAll('[data-f]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        var k = b.dataset.f;
+        if (k === 'mysize' && !mySize) { MC.toast('Find your size on any product page first'); return; }
+        on[k] = !on[k]; selected = 0; drawFilters(); drawRack();
+      });
+    });
+    f.querySelector('[data-sort]').addEventListener('change', function (e) { sort = e.target.value; selected = 0; drawRack(); });
+  }
+
+  var hangers = document.querySelector('[data-hangers]');
+  function drawRack() {
+    list = filtered();
+    var empty = document.querySelector('[data-empty]');
+    empty.hidden = !!list.length;
+    document.querySelector('[data-card]').hidden = !list.length;
+    document.querySelector('[data-hint]').innerHTML = list.length > 1 ? MC.icons.swipe + 'Swipe the rack · tap a tee' : '';
+    if (!list.length) {
+      empty.innerHTML = q.saved ? 'Your wishlist is empty. Tap the heart on any tee to save it here.' : 'No tees match these filters right now.';
+    }
+    document.querySelector('[data-count]').textContent = list.length ? list.length + ' tee' + (list.length === 1 ? '' : 's') + ' on this rack' : '';
+    hangers.innerHTML = list.map(function (p, i) {
+      return '<button class="hanger" type="button" data-i="' + i + '" aria-label="' + esc(p.name) + '" aria-pressed="' + (i === selected) + '">' + MC.hangerSVG(p.colours[0] && p.colours[0].hex) + '</button>';
+    }).join('');
+    hangers.querySelectorAll('.hanger').forEach(function (h) {
+      h.addEventListener('click', function () { if (!dragged) select(+h.dataset.i, true); });
+    });
+    select(selected, false);
+  }
+
+  function select(i, scroll) {
+    if (!list.length) return;
+    selected = Math.max(0, Math.min(i, list.length - 1));
+    hangers.querySelectorAll('.hanger').forEach(function (h) { h.setAttribute('aria-pressed', String(+h.dataset.i === selected)); });
+    var el = hangers.querySelector('[data-i="' + selected + '"]');
+    if (scroll && el) el.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    drawCard();
+  }
+
+  function drawCard() {
+    var p = list[selected];
+    if (!p) return;
+    document.querySelector('[data-name]').textContent = p.name;
+    document.querySelector('[data-price]').innerHTML = MC.priceHTML(p);
+    var inStock = MC.sizesInStock(p);
+    document.querySelector('[data-sizes]').innerHTML = 'In stock: ' + MC.sizes.map(function (s) {
+      var has = inStock.indexOf(s) > -1;
+      return '<span class="s' + (has ? '' : ' out') + '">' + s + '<span class="sr-only">' + (has ? ' available' : ' sold out') + '</span></span>';
+    }).join('');
+    var heart = document.querySelector('[data-heart]');
+    heart.innerHTML = MC.icons.heart;
+    heart.setAttribute('aria-pressed', String(MC.isSaved(p.id)));
+    heart.setAttribute('aria-label', MC.isSaved(p.id) ? 'Remove from wishlist' : 'Save to wishlist');
+    document.querySelector('[data-go]').href = 'product.html?id=' + encodeURIComponent(p.id);
+  }
+  document.querySelector('[data-heart]').addEventListener('click', function () {
+    var p = list[selected];
+    if (!p) return;
+    MC.toast(MC.toggleSaved(p.id) ? 'Saved to wishlist' : 'Removed from wishlist');
+    if (q.saved) drawRack(); else drawCard();
+  });
+
+  /* Pick the tee nearest the middle once the rack stops moving. */
+  var t;
+  hangers.addEventListener('scroll', function () {
+    clearTimeout(t);
+    t = setTimeout(function () {
+      var mid = hangers.getBoundingClientRect().left + hangers.clientWidth / 2, best = selected, dist = Infinity;
+      hangers.querySelectorAll('.hanger').forEach(function (h) {
+        var r = h.getBoundingClientRect(), d = Math.abs(r.left + r.width / 2 - mid);
+        if (d < dist) { dist = d; best = +h.dataset.i; }
+      });
+      if (best !== selected) select(best, false);
+    }, 120);
+  });
+
+  /* Drag the rack with a mouse on desktop. */
+  var down = false, startX = 0, startLeft = 0, dragged = false;
+  hangers.addEventListener('pointerdown', function (e) {
+    if (e.pointerType !== 'mouse') return;
+    down = true; dragged = false; startX = e.clientX; startLeft = hangers.scrollLeft;
+    hangers.style.scrollSnapType = 'none';
+  });
+  window.addEventListener('pointermove', function (e) {
+    if (!down) return;
+    if (Math.abs(e.clientX - startX) > 5) dragged = true;
+    hangers.scrollLeft = startLeft - (e.clientX - startX);
+  });
+  window.addEventListener('pointerup', function () {
+    if (!down) return;
+    down = false; hangers.style.scrollSnapType = '';
+    setTimeout(function () { dragged = false; }, 0);
+  });
+  hangers.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight') { select(selected + 1, true); e.preventDefault(); }
+    if (e.key === 'ArrowLeft') { select(selected - 1, true); e.preventDefault(); }
+  });
+
+  drawFilters();
+  drawRack();
+})();
+</script>
+</body>
+</html>

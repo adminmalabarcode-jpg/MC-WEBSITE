@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>My orders · Malabar Code</title>
+<meta name="theme-color" content="#F6F6F4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/mc.css">
+</head>
+<body>
+<header data-mc-header></header>
+<main class="wrap" style="max-width:640px">
+  <div class="page-head">
+    <a class="back" href="index.html" aria-label="Back to home" data-back></a>
+    <h1>My orders</h1>
+  </div>
+  <div data-root style="display:flex;flex-direction:column;gap:12px"></div>
+</main>
+<footer data-mc-footer></footer>
+
+<script src="data/catalog.js"></script>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script>
+(function () {
+  var MC = window.MC, esc = MC.esc;
+  MC.renderChrome();
+  document.querySelector('[data-back]').innerHTML = MC.icons.back;
+  var orders = MC.read(MC.KEYS.orders, []), id = MC.param('id'), fresh = MC.param('new');
+  var root = document.querySelector('[data-root]');
+  if (!orders.length) {
+    root.innerHTML = '<div class="empty"><h2>No orders yet</h2><p>Orders you place on this phone show up here.</p><a class="btn" href="rack.html">Browse tees</a></div>';
+    return;
+  }
+
+  function card(o, open) {
+    var wa = MC.waLink(MC.orderText(o));
+    var upi = o.pay === 'upi' && o.priced ? MC.upiLink(o.total, 'Order ' + o.id) : '';
+    var when = new Date(o.placed).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' });
+    return '<article class="panel glass">' +
+      '<div style="display:flex;justify-content:space-between;gap:10px"><h2>Order ' + esc(o.id) + '</h2><span class="msg" style="margin:0">' + esc(when) + '</span></div>' +
+      '<div class="summary">' + o.lines.map(function (l) {
+        return '<div><span>' + esc(l.name) + ' · ' + esc(l.colour) + ' · ' + esc(l.size) + ' × ' + l.qty + '</span><span>' + MC.money(l.unit) + '</span></div>';
+      }).join('') +
+      '<div class="total"><span>' + (o.pay === 'cod' ? 'Pay on delivery' : 'To pay by UPI') + '</span><span>' + (o.priced ? MC.money(o.total) : 'To be confirmed') + '</span></div></div>' +
+      (open ? (
+        (wa ? '<a class="btn block" target="_blank" rel="noopener" href="' + esc(wa) + '">Send order on WhatsApp</a>' +
+              '<p class="msg" style="margin:0">Tap this to send your order to us. We confirm the delivery date' + (o.pay === 'upi' && !upi ? ' and send a UPI payment request' : '') + ' there.</p>' : '') +
+        (upi ? '<a class="btn line block" href="' + esc(upi) + '">Pay ' + MC.money(o.total) + ' with a UPI app</a>' : '')
+      ) : '') +
+      '</article>';
+  }
+
+  var html = '';
+  if (fresh && id) {
+    var o = orders.filter(function (x) { return x.id === id; })[0];
+    if (o) {
+      html += '<div class="note-ok" role="status"><b>Order placed.</b>&nbsp;' + (MC.settings.whatsapp ? 'One more step: send it to us on WhatsApp.' : 'Thank you!') + '</div>' + card(o, true);
+      orders = orders.filter(function (x) { return x.id !== id; });
+      if (orders.length) html += '<h2 style="font-size:18px;margin-top:12px">Earlier orders</h2>';
+    }
+  }
+  html += orders.map(function (o) { return card(o, false); }).join('');
+  root.innerHTML = html;
+})();
+</script>
+</body>
+</html>
