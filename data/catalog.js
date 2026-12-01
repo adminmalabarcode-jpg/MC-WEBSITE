@@ -27,7 +27,7 @@ window.MC_CATALOG = {
     codEnabled: true,
     exchangeDays: null,
     upiId: '',
-    whatsapp: ''
+    whatsapp: '916282559238'
   },
   sizes: ['S', 'M', 'L', 'XL', 'XXL'],
   moods: ['Weekend', 'Office casual', 'Gym & run', 'Onam special', 'Matching pairs'],
