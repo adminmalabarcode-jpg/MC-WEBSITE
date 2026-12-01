@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Malabar Code</title>
+<meta name="theme-color" content="#F6F6F4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/mc.css">
+</head>
+<body>
+<header data-mc-header></header>
+<main class="wrap" data-main>
+  <article class="pdp glass" data-pdp hidden>
+    <div class="gallery">
+      <div class="slides" data-slides></div>
+      <div class="corner" data-badge></div>
+      <a class="icon-btn" data-close-link aria-label="Back to the wardrobe" style="position:absolute;top:10px;right:10px;background:rgba(255,255,255,.85);border-radius:999px"></a>
+      <div class="dots" data-dots aria-hidden="true"></div>
+      <span class="note" data-model hidden></span>
+    </div>
+
+    <div class="info">
+      <div>
+        <div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start">
+          <h1 data-name></h1>
+          <button class="icon-btn heart" type="button" data-heart style="border:1px solid var(--line);background:#fff;flex-shrink:0"></button>
+        </div>
+        <div class="price" data-price></div>
+        <div class="sub" data-sub></div>
+      </div>
+
+      <div>
+        <div class="opt-label" id="colour-label" style="justify-content:flex-start;gap:4px">Colour: <span data-colour-name></span></div>
+        <div class="swatches" role="radiogroup" aria-labelledby="colour-label" data-swatches></div>
+      </div>
+
+      <div>
+        <div class="opt-label"><span id="size-label" style="font-weight:600">Size: <span data-size-name style="font-weight:400">select one</span></span><button type="button" data-finder>Find my size</button></div>
+        <div class="sizes" role="radiogroup" aria-labelledby="size-label" data-sizes></div>
+        <div class="low" data-low hidden></div>
+      </div>
+
+      <div class="box">
+        <div class="pin">
+          <label style="flex:1;display:flex"><span class="sr-only">Delivery pincode</span><input class="field-input" inputmode="numeric" maxlength="6" placeholder="Enter pincode" data-pin></label>
+          <button class="small-btn" type="button" data-pin-check>Check</button>
+        </div>
+        <div class="msg" data-pin-msg aria-live="polite">Check delivery and COD for your area.</div>
+      </div>
+
+      <div data-details></div>
+    </div>
+  </article>
+
+  <section class="sec" data-look-wrap hidden>
+    <div class="sec-head"><h2>Complete the look</h2></div>
+    <div class="rail" data-look style="margin:0 -16px"></div>
+  </section>
+
+  <div class="buybar" data-buybar hidden>
+    <button class="btn" type="button" data-add>Select a size</button>
+    <button class="btn line" type="button" data-buy>Buy now</button>
+  </div>
+
+  <div class="empty" data-missing hidden>
+    <h2>This tee isn’t on the rack</h2>
+    <p>It may have sold out or been taken down.</p>
+    <a class="btn" href="rack.html">Browse all tees</a>
+  </div>
+</main>
+<footer data-mc-footer></footer>
+
+<script src="data/catalog.js"></script>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script>
+(function () {
+  var MC = window.MC, esc = MC.esc;
+  MC.renderChrome();
+  var p = MC.product(MC.param('id'));
+  if (!p) { document.querySelector('[data-missing]').hidden = false; return; }
+
+  document.title = p.name + ' · Malabar Code';
+  var state = { colour: (MC.param('colour') && MC.colour(p, MC.param('colour')) || p.colours[0] || {}).name, size: null };
+  var cat = MC.category(p.cat);
+  var back = document.querySelector('[data-close-link]');
+  back.innerHTML = MC.icons.close;
+  back.href = 'rack.html' + (cat ? '?cat=' + encodeURIComponent(cat.id) : '');
+  document.querySelector('[data-pdp]').hidden = false;
+  document.querySelector('[data-buybar]').hidden = false;
+  document.querySelector('[data-name]').textContent = p.name;
+  document.querySelector('[data-price]').innerHTML = MC.priceHTML(p);
+  document.querySelector('[data-sub]').textContent = ['Inclusive of taxes', p.fit ? p.fit + ' fit' : '', cat && cat.name !== p.fit ? cat.name : ''].filter(Boolean).join(' · ');
+  var off = MC.pctOff(p);
+  document.querySelector('[data-badge]').innerHTML = off ? '<span class="pill ink">' + off + '% OFF</span>' : '';
+  if (p.modelNote) { var m = document.querySelector('[data-model]'); m.textContent = p.modelNote; m.hidden = false; }
+
+  /* Gallery for the chosen colour */
+  var slides = document.querySelector('[data-slides]'), dots = document.querySelector('[data-dots]');
+  function drawGallery() {
+    var c = MC.colour(p, state.colour);
+    var imgs = (c.images || []).map(MC.safeImg).filter(Boolean);
+    slides.innerHTML = imgs.length
+      ? imgs.map(function (src, i) { return '<div class="slide"><img src="' + esc(src) + '" alt="' + esc(p.name + ', ' + c.name + (i ? ', photo ' + (i + 1) : '')) + '"></div>'; }).join('')
+      : '<div class="slide">' + MC.teeSVG(c.hex) + '</div>';
+    var n = Math.max(imgs.length, 1);
+    dots.innerHTML = n > 1 ? Array.apply(null, Array(n)).map(function (_, i) { return '<span' + (i ? '' : ' class="on"') + '></span>'; }).join('') : '';
+    slides.scrollLeft = 0;
+  }
+  slides.addEventListener('scroll', function () {
+    var i = Math.round(slides.scrollLeft / slides.clientWidth);
+    dots.querySelectorAll('span').forEach(function (d, j) { d.className = j === i ? 'on' : ''; });
+  });
+
+  function drawOptions() {
+    var c = MC.colour(p, state.colour);
+    document.querySelector('[data-colour-name]').textContent = c.name;
+    var sw = document.querySelector('[data-swatches]');
+    sw.innerHTML = p.colours.map(function (x) {
+      return '<button type="button" class="swatch" role="radio" aria-checked="' + (x.name === c.name) + '" aria-label="' + esc(x.name) + '" data-c="' + esc(x.name) + '" style="background:' + MC.safeHex(x.hex) + '"></button>';
+    }).join('');
+    sw.querySelectorAll('[data-c]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        state.colour = b.dataset.c;
+        if (state.size && MC.stock(p, state.colour, state.size) < 1) state.size = null;
+        drawGallery(); drawOptions();
+      });
+    });
+    var sz = document.querySelector('[data-sizes]');
+    sz.innerHTML = MC.sizes.map(function (s) {
+      var n = MC.stock(p, c.name, s);
+      return '<button type="button" class="size" role="radio" aria-checked="' + (s === state.size) + '"' + (n < 1 ? ' disabled aria-label="' + s + ', sold out"' : '') + ' data-s="' + s + '">' + s + '</button>';
+    }).join('');
+    sz.querySelectorAll('[data-s]').forEach(function (b) {
+      b.addEventListener('click', function () { state.size = b.dataset.s; drawOptions(); });
+    });
+    document.querySelector('[data-size-name]').textContent = state.size || 'select one';
+    var low = document.querySelector('[data-low]'), left = state.size ? MC.stock(p, c.name, state.size) : 0;
+    low.hidden = !(state.size && left > 0 && left < 5);
+    low.textContent = 'Only ' + left + ' left in ' + state.size;
+    var add = document.querySelector('[data-add]');
+    add.textContent = state.size ? 'Add to bag' : 'Select a size';
+    add.classList.toggle('off', !state.size);
+  }
+
+  var heart = document.querySelector('[data-heart]');
+  function drawHeart() {
+    heart.innerHTML = MC.icons.heart;
+    heart.setAttribute('aria-pressed', String(MC.isSaved(p.id)));
+    heart.setAttribute('aria-label', MC.isSaved(p.id) ? 'Remove from wishlist' : 'Save to wishlist');
+  }
+  heart.addEventListener('click', function () { MC.toast(MC.toggleSaved(p.id) ? 'Saved to wishlist' : 'Removed from wishlist'); drawHeart(); });
+
+  /* Details */
+  var s = MC.settings, rows = [];
+  var fabric = [p.fabric, MC.isNum(p.gsm) ? p.gsm + ' GSM' : ''].filter(Boolean).join(' · ');
+  if (fabric || p.care || p.desc) rows.push(['Fabric &amp; care', [p.desc, fabric, p.care].filter(Boolean).map(esc).join('<br>'), true]);
+  if (p.fit) rows.push(['Fit', esc(p.fit) + ' fit. Not sure? Use “Find my size” above.', false]);
+  var ship = [];
+  ship.push(s.codEnabled !== false ? 'Pay by UPI or cash on delivery' + (MC.isNum(s.codFee) && s.codFee ? ' (+' + MC.money(s.codFee) + ')' : '') + '.' : 'Pay by UPI.');
+  if (MC.isNum(s.freeDeliveryAbove)) ship.push('Free delivery on orders over ' + MC.money(s.freeDeliveryAbove) + '.');
+  if (MC.isNum(s.exchangeDays)) ship.push('Wrong size? Exchange it free within ' + s.exchangeDays + ' days.');
+  rows.push(['Delivery, COD &amp; exchange', ship.join(' '), false]);
+  document.querySelector('[data-details]').innerHTML = rows.map(function (r) {
+    return '<details class="acc"' + (r[2] ? ' open' : '') + '><summary>' + r[0] + '</summary><p>' + r[1] + '</p></details>';
+  }).join('');
+
+  /* Pincode: checks the format here; real serviceability needs your courier's API. */
+  var pin = document.querySelector('[data-pin]'), pinMsg = document.querySelector('[data-pin-msg]');
+  pin.value = MC.read('mc.pin', '');
+  document.querySelector('[data-pin-check]').addEventListener('click', function () {
+    var v = pin.value.trim();
+    if (!/^[1-9]\d{5}$/.test(v)) { pinMsg.className = 'msg bad'; pinMsg.textContent = 'Enter a valid 6-digit pincode.'; return; }
+    MC.write('mc.pin', v);
+    pinMsg.className = 'msg ok';
+    pinMsg.textContent = 'We deliver to ' + v + (s.codEnabled !== false ? ' · cash on delivery available' : '') + '. Your delivery date is confirmed on WhatsApp after you order.';
+  });
+
+  /* Size finder */
+  document.querySelector('[data-finder]').addEventListener('click', function () {
+    var saved = MC.read('mc.body', { h: 172, w: 68, fit: (p.fit || '').toLowerCase() === 'oversized' ? 'oversized' : 'regular' });
+    var sheet = MC.openSheet(
+      '<div class="sheet-head"><h2>Find my size</h2><button class="close" type="button" data-close aria-label="Close">' + MC.icons.close + '</button></div>' +
+      '<div class="range"><label><span>Height <b data-hl></b></span><input type="range" min="145" max="200" data-h></label></div>' +
+      '<div class="range"><label><span>Weight <b data-wl></b></span><input type="range" min="40" max="120" data-w></label></div>' +
+      '<div><div style="font-size:14px;font-weight:600;margin-bottom:8px" id="fit-label">How do you like it?</div><div class="fit-grid" role="radiogroup" aria-labelledby="fit-label">' +
+      [['snug', 'Snug', 'closer to body'], ['regular', 'Regular', 'as designed'], ['oversized', 'Roomy', 'relaxed drop']].map(function (f) {
+        return '<button type="button" role="radio" data-fit="' + f[0] + '">' + f[1] + '<small>' + f[2] + '</small></button>';
+      }).join('') + '</div></div>' +
+      '<div class="reco" aria-live="polite"><span class="big" data-rs></span><span><b data-rt></b><p>Based on your height, weight and fit choice. Wrong size? ' + (MC.isNum(s.exchangeDays) ? 'Exchange is free.' : 'Message us and we’ll help.') + '</p></span></div>' +
+      '<button class="btn block" type="button" data-use></button>', 'Find my size');
+    var h = sheet.querySelector('[data-h]'), w = sheet.querySelector('[data-w]');
+    h.value = saved.h; w.value = saved.w;
+    var fit = saved.fit, size;
+    function run() {
+      var cm = +h.value, ft = Math.floor(cm / 30.48), inch = Math.round((cm / 2.54) % 12);
+      sheet.querySelector('[data-hl]').textContent = cm + ' cm · ' + ft + '′' + inch + '″';
+      sheet.querySelector('[data-wl]').textContent = w.value + ' kg';
+      sheet.querySelectorAll('[data-fit]').forEach(function (b) { b.setAttribute('aria-checked', String(b.dataset.fit === fit)); });
+      size = MC.recommendSize(cm, +w.value, fit);
+      var left = MC.stock(p, state.colour, size);
+      sheet.querySelector('[data-rs]').textContent = size;
+      sheet.querySelector('[data-rt]').textContent = 'We suggest ' + size + (left < 1 ? ' (sold out in ' + state.colour + ')' : '');
+      var use = sheet.querySelector('[data-use]');
+      use.textContent = left < 1 ? 'Size ' + size + ' is sold out in this colour' : 'Use size ' + size;
+      use.disabled = left < 1;
+    }
+    h.addEventListener('input', run); w.addEventListener('input', run);
+    sheet.querySelectorAll('[data-fit]').forEach(function (b) { b.addEventListener('click', function () { fit = b.dataset.fit; run(); }); });
+    sheet.querySelector('[data-use]').addEventListener('click', function () {
+      MC.write('mc.body', { h: +h.value, w: +w.value, fit: fit });
+      MC.write(MC.KEYS.mySize, size);
+      state.size = size; drawOptions(); MC.closeSheet();
+    });
+    run();
+  });
+
+  /* Bag */
+  function add() {
+    if (!state.size) {
+      document.querySelector('[data-sizes]').scrollIntoView({ behavior: 'smooth', block: 'center' });
+      MC.toast('Pick a size first');
+      return false;
+    }
+    if (MC.stock(p, state.colour, state.size) < 1) { MC.toast('That size just sold out'); return false; }
+    MC.addToBag(p.id, state.colour, state.size, 1);
+    return true;
+  }
+  var addBtn = document.querySelector('[data-add]');
+  addBtn.addEventListener('click', function () {
+    if (addBtn.dataset.added) { location.href = 'bag.html'; return; }
+    if (!add()) return;
+    addBtn.textContent = 'Added ✓ · View bag';
+    addBtn.dataset.added = '1';
+    setTimeout(function () { delete addBtn.dataset.added; drawOptions(); }, 4000);
+  });
+  document.querySelector('[data-buy]').addEventListener('click', function () { if (add()) location.href = 'checkout.html'; });
+
+  /* Complete the look */
+  var look = MC.products({ gender: (p.gender || [])[0] }).filter(function (x) { return x.id !== p.id && x.cat !== p.cat; }).slice(0, 6);
+  if (look.length) {
+    document.querySelector('[data-look]').innerHTML = look.map(MC.cardHTML).join('');
+    document.querySelector('[data-look-wrap]').hidden = false;
+  }
+
+  drawGallery(); drawOptions(); drawHeart();
+})();
+</script>
+</body>
+</html>

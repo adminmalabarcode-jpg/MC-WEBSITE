@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Your bag · Malabar Code</title>
+<meta name="theme-color" content="#F6F6F4">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap">
+<link rel="stylesheet" href="css/mc.css">
+</head>
+<body>
+<header data-mc-header></header>
+<main class="wrap">
+  <div class="page-head">
+    <a class="back" href="rack.html" aria-label="Keep shopping" data-back></a>
+    <h1 data-title>Your bag</h1>
+  </div>
+  <div data-root></div>
+</main>
+<footer data-mc-footer></footer>
+
+<script src="data/catalog.js"></script>
+<script src="js/store.js"></script>
+<script src="js/layout.js"></script>
+<script>
+(function () {
+  var MC = window.MC, esc = MC.esc;
+  MC.renderChrome();
+  document.querySelector('[data-back]').innerHTML = MC.icons.back;
+  var root = document.querySelector('[data-root]');
+
+  function draw() {
+    var t = MC.totals();
+    document.querySelector('[data-title]').textContent = 'Your bag' + (t.count ? ' · ' + t.count : '');
+    if (!t.lines.length) {
+      root.innerHTML = '<div class="empty"><h2>Your bag is empty</h2><p>Open the wardrobe and pick a tee you like.</p><a class="btn" href="rack.html">Browse tees</a></div>';
+      return;
+    }
+    var free = MC.isNum(MC.settings.freeDeliveryAbove)
+      ? '<div class="glass" style="padding:12px 14px;border-radius:18px;box-shadow:none">' +
+        (t.toFree > 0 ? '<div style="font-size:13px;font-weight:500">Add <b>' + MC.money(t.toFree) + '</b> more for free delivery</div>' : '<div style="font-size:13px;font-weight:600" class="good">You get free delivery</div>') +
+        '<div class="progress" aria-hidden="true"><span style="width:' + (t.toFree > 0 ? t.freePct : 100) + '%"></span></div></div>'
+      : '';
+    var lines = t.lines.map(function (l) {
+      var href = 'product.html?id=' + encodeURIComponent(l.p.id) + '&colour=' + encodeURIComponent(l.colour.name);
+      return '<article class="line-item glass">' +
+        '<a class="th" href="' + href + '">' + MC.visual(l.colour, l.p.name) + '</a>' +
+        '<div class="body">' +
+        '<div style="display:flex;justify-content:space-between;gap:6px"><h3><a href="' + href + '">' + esc(l.p.name) + '</a></h3>' +
+        '<button class="icon-plain" type="button" data-remove="' + l.index + '" aria-label="Remove ' + esc(l.p.name) + '">' + MC.icons.trash + '</button></div>' +
+        '<div class="meta"><span>' + esc(l.colour.name) + '</span><span>Size ' + esc(l.size) + '</span></div>' +
+        (l.inStock ? '' : '<div class="low" style="margin:0">Only ' + MC.stock(l.p, l.colour.name, l.size) + ' left in this size</div>') +
+        '<div class="bottom"><span class="price" style="font-size:14px"><strong>' + MC.money(l.unit) + '</strong>' + (l.ref ? '<s>' + MC.money(l.ref) + '</s>' : '') + '</span>' +
+        '<span class="stepper"><button type="button" data-dec="' + l.index + '" aria-label="One fewer">−</button><span>' + l.qty + '</span><button type="button" data-inc="' + l.index + '" aria-label="One more">+</button></span></div>' +
+        '</div></article>';
+    }).join('');
+    var code = MC.coupon();
+    var coupon = t.coupon
+      ? '<div class="note-ok">' + MC.icons.tag + '<span style="flex:1"><b>' + esc(t.coupon) + '</b> applied · you save ' + MC.money(t.couponCut) + '</span><button type="button" data-uncoupon style="border:0;background:none;color:inherit;font-weight:600;text-decoration:underline;min-height:44px">Remove</button></div>'
+      : '<form class="coupon" data-coupon-form><label style="flex:1;display:flex"><span class="sr-only">Coupon code</span><input class="field-input" data-code placeholder="Coupon code" value="' + esc(code) + '" style="text-transform:uppercase"></label><button class="small-btn" type="submit">Apply</button></form>' +
+        (t.couponNote ? '<p class="msg bad">' + esc(t.couponNote) + '</p>' : '');
+    var summary = '<div class="summary">' +
+      '<div><span>Items (' + t.count + ')</span><span>' + (t.priced ? MC.money(t.refTotal) : 'Price TBA') + '</span></div>' +
+      (t.offerSavings ? '<div><span>Offers</span><span class="good">− ' + MC.money(t.offerSavings) + '</span></div>' : '') +
+      (t.couponCut ? '<div><span>Coupon ' + esc(t.coupon) + '</span><span class="good">− ' + MC.money(t.couponCut) + '</span></div>' : '') +
+      '<div><span>Delivery</span><span>' + (t.deliveryKnown ? (t.delivery ? MC.money(t.delivery) : 'Free') : 'Shown at checkout') + '</span></div>' +
+      '<div class="total"><span>Total</span><span>' + (t.priced ? MC.money(t.total) : 'To be confirmed') + '</span></div></div>';
+    root.innerHTML = '<div class="bag-layout"><div style="display:flex;flex-direction:column;gap:10px">' + free + lines + '</div>' +
+      '<aside style="display:flex;flex-direction:column;gap:10px"><div class="panel glass">' + coupon + '</div><div class="panel glass">' + summary + '</div>' +
+      '<div class="paybar"><span class="amt"><b>' + (t.priced ? MC.money(t.total) : 'Total TBA') + '</b>' + (t.savings ? '<small>You save ' + MC.money(t.savings) + '</small>' : '') + '</span>' +
+      '<a class="btn" href="checkout.html">Checkout</a></div></aside></div>';
+
+    root.querySelectorAll('[data-inc]').forEach(function (b) { b.addEventListener('click', function () { var i = +b.dataset.inc; MC.setQty(i, MC.bag()[i].qty + 1); }); });
+    root.querySelectorAll('[data-dec]').forEach(function (b) { b.addEventListener('click', function () { var i = +b.dataset.dec; MC.setQty(i, MC.bag()[i].qty - 1); }); });
+    root.querySelectorAll('[data-remove]').forEach(function (b) { b.addEventListener('click', function () { MC.setQty(+b.dataset.remove, 0); MC.toast('Removed from bag'); }); });
+    var form = root.querySelector('[data-coupon-form]');
+    if (form) form.addEventListener('submit', function (e) { e.preventDefault(); MC.setCoupon(form.querySelector('[data-code]').value.trim().toUpperCase()); });
+    var un = root.querySelector('[data-uncoupon]');
+    if (un) un.addEventListener('click', function () { MC.setCoupon(''); });
+  }
+  MC.on(draw);
+  draw();
+})();
+</script>
+</body>
+</html>

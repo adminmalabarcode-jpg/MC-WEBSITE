@@ -1,56 +1,52 @@
 # Malabar Code website
 
-Clothing shop with a **Virtual Wardrobe**: a fitting room that shows each outfit on a real person.
+T-shirt shop in a minimal white "glass" design, built mobile-first.
+
+Plain HTML, CSS and JavaScript. No build step and no server, so it runs on GitHub Pages as it is.
 
 | Page | File |
 | --- | --- |
 | Home | `index.html` |
-| Virtual Wardrobe (fitting room) | `wardrobe.html` |
-| Shop | `shop.html` |
-| About | `about.html` |
+| Wardrobe (category rack you swipe through) | `rack.html` |
+| Product, with "Find my size" | `product.html` |
+| Bag | `bag.html` |
+| Checkout | `checkout.html` |
+| Order confirmation and my orders | `orders.html` |
 
-Plain HTML, CSS and JavaScript, with no build step. The only server code is `api/tryon.js`, which keeps the try-on API key secret.
+The earlier virtual try-on site is kept in `legacy/` for reference. Nothing links to it.
 
-## How the try-on works
+## Set up your shop
 
-1. Pick the male or female model, or tap **Use my photo** to upload a full-length photo.
-2. Pick a top and a bottom from the racks, or a dress.
-3. The browser sends the model photo and the garment photos to `/api/tryon`.
-4. `/api/tryon` calls the [FASHN](https://fashn.ai) try-on model (`tryon-v1.6`). It puts the bottom on first, then the top. A dress takes one call.
-5. The finished picture replaces the model in the arch. Each look is cached for the browser session, so going back to it is instant.
+Everything lives in **`data/catalog.js`**:
 
-The male model uses a real photo (`assets/models/male.jpg`). There is no female photo yet, so a drawn mannequin in the chosen colours stands in for her.
+- **Products:** the products in the file now are **sample data**. Replace them with yours. Each colour has its own photos (`assets/products/...`) and stock per size. A colour with no photo shows a drawn tee in that colour.
+- **Prices:** `price` is what the shopper pays and `mrp` is the crossed-out price. `null` shows "Price TBA".
+- **Offers:** automatic discounts (no `code`) or coupon codes, for the whole store, a category or chosen products.
+- **Settings:** fill these in before going live.
+  - `whatsapp`: your number, digits only with country code (e.g. `919876543210`). **Orders reach you through this**, see below.
+  - `upiId`: turns on the "Pay with a UPI app" button after an order.
+  - `freeDeliveryAbove`, `deliveryFee`, `codFee`, `codEnabled`, `exchangeDays`.
 
-## Set up
+## How orders work for now
 
-### 1. Add your photos
+There is no backend yet, so:
 
-- **Female model:** add a full-length, front-facing photo at `assets/models/female.jpg`, then set `placeholder: false` for her in `js/catalog.js`. See `assets/models/README.md` for photo tips.
-- **Products:** photos live in `assets/products/<product id>.jpg`. Names, descriptions and categories are in `MC.PRODUCTS` in `js/catalog.js`.
-- **Prices:** every product has `price: null`, which shows as "Price TBA". Set each one to a number in rupees.
-- **Optional, pre-made looks:** if you shoot a model wearing a real outfit, add it to `MC.LOOKS` in `js/catalog.js`. That look then shows instantly without calling the AI.
+1. The bag, wishlist and orders are kept in the shopper's browser.
+2. After placing an order the shopper taps **Send order on WhatsApp**. That opens WhatsApp with the full order (items, sizes, address, payment method) ready to send to you.
+3. UPI: if `upiId` is set they can pay straight from their UPI app. Otherwise you send a payment request on WhatsApp. Check payments yourself before shipping.
+4. Card and net banking show as "Coming soon".
 
-### 2. Deploy on Vercel (free tier is fine)
+The pincode check only checks the format. Real delivery dates need your courier's API.
 
-1. Go to [vercel.com](https://vercel.com), sign in with GitHub and **import** this repository. No framework or build command is needed.
-2. Create an API key at [app.fashn.ai](https://app.fashn.ai) → API.
-3. In Vercel go to **Project → Settings → Environment Variables** and add `FASHN_API_KEY` with your key. Optionally add `FASHN_MODE` set to `performance`, `balanced` or `quality`.
-4. Redeploy. The fitting room now dresses the models.
+## Next
 
-Every try-on uses FASHN credits, so check their current pricing. Each look makes two calls, one for the bottom and one for the top.
+- Admin panel (`admin/`), following the approved V2 design
+- A real backend (database for products and orders, sign-in) and a payment gateway, so orders don't depend on WhatsApp
 
-### Run locally
+## Run locally
 
 ```bash
-npm i -g vercel
-vercel dev            # serves the site and /api/tryon at http://localhost:3000
+python3 -m http.server 8000   # then open http://localhost:8000
 ```
 
-Put `FASHN_API_KEY=...` in a `.env` file to use try-on locally. `.env` is already in `.gitignore`, so it won't be committed. You can also open the HTML files without a server: everything works except the AI try-on.
-
-## Not built yet
-
-- Checkout and payments
-- Sign-in
-- A product database or admin. Products currently live in `js/catalog.js`.
-- Privacy policy text for uploaded photos (see the placeholders on `about.html`)
+You can also open `index.html` directly in a browser.
