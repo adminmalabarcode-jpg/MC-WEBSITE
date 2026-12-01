@@ -12,12 +12,28 @@ Plain HTML, CSS and JavaScript. No build step and no server, so it runs on GitHu
 | Bag | `bag.html` |
 | Checkout | `checkout.html` |
 | Order confirmation and my orders | `orders.html` |
+| Admin panel | `admin/` |
 
 The earlier virtual try-on site is kept in `legacy/` for reference. Nothing links to it.
 
+## Admin panel (`/admin`)
+
+Open `admin/` on the live site (it is not linked from the shop and is hidden from search engines).
+
+- **Dashboard:** live products, low-stock sizes, active offers and a "Needs attention" list (low stock, missing price or photos, price above MRP, offers ending, WhatsApp not set).
+- **Products & categories:** categories with order and visibility, search and filters, bulk price change / move / hide, live switch, stock by size.
+- **Product editor:** details, colours with photos and stock per size, MRP and selling price (blocks going live if the price is above MRP), GST, live preview.
+- **Price & offers:** % or flat ₹ offers, automatic or with a coupon code, for the whole store, categories or chosen products, with dates and a minimum order.
+- **Settings:** WhatsApp number, UPI ID, COD, delivery fees, exchange days, moods.
+- **Publish:** your edits are saved in your browser first (the shop in that same browser shows them with a "Preview" banner). Publish gives you a new `catalog.js`: replace `data/catalog.js` in GitHub with it and the shop updates for everyone.
+
+Anyone who finds `/admin` can open it, but it only changes their own browser. Nothing goes live without a commit to GitHub. Real sign-in comes with the backend.
+
+Photos: upload them to `assets/products/` in GitHub, then list their paths in the product editor.
+
 ## Set up your shop
 
-Everything lives in **`data/catalog.js`**:
+Everything lives in **`data/catalog.js`** (edit it through the admin panel):
 
 - **Products:** the products in the file now are **sample data**. Replace them with yours. Each colour has its own photos (`assets/products/...`) and stock per size. A colour with no photo shows a drawn tee in that colour.
 - **Prices:** `price` is what the shopper pays and `mrp` is the crossed-out price. `null` shows "Price TBA".
@@ -40,7 +56,6 @@ The pincode check only checks the format. Real delivery dates need your courier'
 
 ## Next
 
-- Admin panel (`admin/`), following the approved V2 design
 - A real backend (database for products and orders, sign-in) and a payment gateway, so orders don't depend on WhatsApp
 
 ## Run locally
